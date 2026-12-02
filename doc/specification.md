@@ -84,11 +84,19 @@ exists so an operator can say which build is running and so audit can record it.
 4. The module fills `*out` and returns `XMIP_OK`.
 5. The host checks `descriptor.abi_version`, then `descriptor.provider`,
    `module` and `standard` against the artifact that asked for this module,
-   then `trait_major` against the core module owning that trait. Any mismatch
-   is a rejection and the host calls `destroy`.
+   then `trait_major` against the core module owning that trait, then the
+   table's own header: its `trait_major` and `trait_minor` equal the
+   descriptor's. Any mismatch is a rejection and the host calls `destroy`,
+   having called nothing on the table.
 6. `configure` with the artifact's TOML fragment. Once.
 7. `start`. Trait calls are legal only between `start` and `stop`.
-8. `stop`, then `destroy`. `start` may follow `stop` again.
+8. `stop`, then `destroy`. `start` may follow `stop` again. A module asked to
+   `start` is stopped before `destroy` whatever `start` answered; one that
+   refused `configure` is destroyed without a `start`.
+
+Steps 6 to 8 hold for every trait, a Work Process or Promote unit's included:
+the host takes a module started, once, however many callers share it, and
+stops it when the last lets it go.
 
 The descriptor's three name parts are the same three parts as the repository
 name under ADR-0011. `xmip-saxon-transform-xslt` reports `provider="saxon"`,
@@ -201,8 +209,11 @@ ownership question in every case.
 ## 5. Threading
 
 A module instance is **not** required to be thread-safe. The host serializes
-calls on one instance unless the trait says otherwise, and no trait says
-otherwise in ABI version 1.
+calls on one instance unless the trait says otherwise. In ABI version 1 two
+traits do, for one call each, since their modules keep nothing between
+calls: a Work Process unit's `advance` and a promotion step's `promote`
+(section 10), each callable from any thread between `start` and `stop`, many
+at once.
 
 Concurrency is achieved by creating more instances, not by locking one. Each
 instance is created by its own call to the entrypoint and has its own `state`.
@@ -392,9 +403,10 @@ writes into the host's buffer the Instance as the turn left it and the acts the
 host carries out, or why it refused; where the buffer is too small it writes
 nothing, sets `out_len` to the bytes needed and answers `XMIP_E_CAPACITY`. The
 host keeps the Instance in the Ledger and hands it in whole every turn: the
-module keeps nothing between turns, so any thread may call `advance` at any
-time, many at once. A unit compiled from a design carries its program and runs
-`xmip-core-process`'s engine over it; a unit written by hand runs its own.
+module keeps nothing between turns, so between `start` and `stop` (section 3)
+any thread may call `advance` at any time, many at once. A unit compiled from
+a design carries its program and runs `xmip-core-process`'s engine over it; a
+unit written by hand runs its own.
 
 ### Promote
 

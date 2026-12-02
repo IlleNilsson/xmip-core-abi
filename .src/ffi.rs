@@ -178,12 +178,14 @@ pub struct Writer {
     pub finish: Option<unsafe extern "C" fn(ctx: *mut core::ffi::c_void, outcome: i32) -> i32>,
 }
 
-/// Every trait table begins with this; header section 8. `configure` runs
+/// Every trait table begins with this; header section 8. `trait_major` and
+/// `trait_minor` repeat the descriptor's, and a table that states another
+/// version is refused before anything on it is called. `configure` runs
 /// once before `start`; `start` and `stop` may repeat in that order; calls on
-/// the trait itself are legal only between them. Conformance rule 7: a module
-/// tolerates `stop` without `start` and unknown keys in the TOML fragment,
-/// because a host crashing during recovery calls these in orders no happy
-/// path produces.
+/// the trait itself are legal only between them, for every trait, a unit's
+/// included. Conformance rule 7: a module tolerates `stop` without `start`
+/// and unknown keys in the TOML fragment, because a host crashing during
+/// recovery calls these in orders no happy path produces.
 #[repr(C)]
 pub struct VtableHeader {
     pub trait_major: u32,
@@ -294,7 +296,8 @@ pub struct ContractVtable {
 /// `declared` borrows what the unit declares until `destroy`; `advance`
 /// writes a turn's answer into the host's buffer, or answers `CAPACITY`
 /// with the bytes it needs in `out_len`. The module keeps nothing between
-/// turns, so `advance` is called from any thread, many at once.
+/// turns, so between `start` and `stop` `advance` is called from any thread,
+/// many at once.
 #[repr(C)]
 pub struct WorkProcessVtable {
     pub header: VtableHeader,

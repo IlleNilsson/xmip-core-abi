@@ -301,11 +301,16 @@ typedef XmipStatus (*XmipCreateModuleFn)(const XmipHost *host, XmipModule *out);
 
 /*
  * Every trait table begins with this, so the host can drive configuration and
- * lifecycle without knowing which trait it holds.
+ * lifecycle without knowing which trait it holds. trait_major and trait_minor
+ * repeat the descriptor's: a module whose table states another version than
+ * its descriptor is refused before anything on the table is called.
  *
  * configure is called once, before start, with the artifact's TOML fragment.
  * start and stop may be called repeatedly in that order. Calls on the trait
- * itself are only legal between start and stop.
+ * itself are only legal between start and stop. This holds for every trait,
+ * the units of sections 13 and 14 included: the host configures and starts a
+ * module once as it takes it, before any call on the trait, and stops it
+ * before destroy - one it asked to start, whatever start answered.
  */
 typedef struct {
     uint32_t   trait_major;
@@ -466,7 +471,8 @@ typedef struct {
  * amendment 2026-10-22). The descriptor's module is "work-process" and its
  * standard the unit's name. The host keeps the Instance in the Ledger and
  * hands it in whole at every turn; the module keeps nothing between turns,
- * so any thread may call advance at any time, many at once.
+ * so between start and stop (section 8) any thread may call advance at any
+ * time, many at once.
  *
  * declared answers what the unit declares - its name, its Correlation Rule
  * and the names it reads of a Message - in xmip-core-process's declared
