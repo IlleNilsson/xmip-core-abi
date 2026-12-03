@@ -970,12 +970,18 @@ typedef XmipStatus (*XmipAuditReadFn)(XmipStr directory,
  *   xmip_cluster_views_v1     a cluster's cluster.xmip in; one view per
  *                             artifact kind out (kind, title, defined, note,
  *                             entries, places): each entry's section path,
- *                             name, scope and fields, and an Xmip
+ *                             name, scope and fields (key, value, kind, and
+ *                             meaning where its declaration says), what
+ *                             may be set on it (offered: key, kind,
+ *                             required, choices, meaning), and an Xmip
  *                             Application's routes as a graph — nodes (id,
- *                             kind, name, column, target, a Subscription's
+ *                             kind, name, column, target, large: whether it
+ *                             takes large Messages, a Subscription's
  *                             filter and summary), edges (from, to, kind),
- *                             problems, and the operators and kinds a filter
- *                             row offers; document, "cluster" where the
+ *                             problems, the operators and kinds a filter
+ *                             row offers, and large_meaning, what a node's
+ *                             large says (ADR-0018, amendment 2026-12-03);
+ *                             document, "cluster" where the
  *                             text declares its nodes, "node" where it is a
  *                             node's own document, which no tool edits; and
  *                             cluster, the cluster's name the file declares,
@@ -989,9 +995,10 @@ typedef XmipStatus (*XmipAuditReadFn)(XmipStr directory,
  *                             references, each name standing for an entry
  *                             declared elsewhere, what it names, where that
  *                             is and every name it may take; keys, every
- *                             key each table may hold, its kind, words and
- *                             whether it is required, read from configure's
- *                             own types; and tuning, the runtime's
+ *                             key each table may hold, its kind, words,
+ *                             whether it is required and its meaning, read
+ *                             from configure's own types; and tuning, the
+ *                             runtime's
  *                             declaration of [tuning].
  *   xmip_filter_structure_v1  a filter's text in; its rows and groups out.
  *   xmip_filter_text_v1       rows and groups in; the filter's canonical
