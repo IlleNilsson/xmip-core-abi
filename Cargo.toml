@@ -3,7 +3,7 @@ name = "xmip-core-abi"
 version.workspace = true
 edition.workspace = true
 license = "Apache-2.0"
-repository = "https://github.com/IlleNilsson/xmip-core-abi"
+repository = "https://github.com/xmip-io/xmip-core-abi"
 description = "Rust binding over the Xmip module boundary. The header is normative, this is not."
 
 [lib]

@@ -13,7 +13,7 @@ permissions:
 # tested with the SDK dotnet/global.json names (ADR-0052 clause 6).
 jobs:
   rust:
-    uses: IlleNilsson/.github/.github/workflows/rust-verify.yml@v1
+    uses: xmip-io/.github/.github/workflows/rust-verify.yml@v1
 
   dotnet:
     name: Verify .NET binding and surface

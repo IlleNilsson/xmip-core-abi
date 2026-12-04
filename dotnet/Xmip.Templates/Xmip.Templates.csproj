@@ -28,8 +28,8 @@
     <Description>dotnet new templates for Xmip: xmip-module, a Module with a Promote unit in C#, published with NativeAOT as a native library an Xmip node opens through the C ABI.</Description>
     <PackageTags>xmip;integration;messaging;module;nativeaot;dotnet-new;templates</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/IlleNilsson/Xmip</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/IlleNilsson/xmip-core-abi</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/xmip-io/Xmip</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xmip-io/xmip-core-abi</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
 

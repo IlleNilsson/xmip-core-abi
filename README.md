@@ -93,7 +93,7 @@ patterns, relations, bands and columns, `AuditPhase`, `AuditSeverity`,
 (`PinnedStr`) and several in one buffer (`Utf8Pack`). What calls through
 those declarations — the library loaded, each section called, the records
 read back — is `Xmip.Operate` in
-[xmip-core-operate](https://github.com/IlleNilsson/xmip-core-operate), beneath
+[xmip-core-operate](https://github.com/xmip-io/xmip-core-operate), beneath
 `Xmip.Surface`: a definition has no verb (ADR-0058, clause 1; ADR-0052,
 amendment 2026-11-16). It compiles under C# 15's updated memory safety rules,
 a preview: no type is `unsafe`; an `unsafe` block stands only around a
