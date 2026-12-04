@@ -35,6 +35,10 @@ public static partial class OperateAbi
     /// <summary>The six figures in one line.</summary>
     public const string FiguresLineEntrypoint = "xmip_figures_line_v1";
 
+    /// <summary>The pressure on what a node bounds in one line, each figure
+    /// published by its word (ADR-0076 clause 5).</summary>
+    public const string PressureLineEntrypoint = "xmip_pressure_line_v1";
+
     /// <summary>A text as a surface shows it, by <c>XMIP_TEXT_*</c>.</summary>
     public const string TextEntrypoint = "xmip_text_v1";
 

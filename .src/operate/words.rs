@@ -40,6 +40,10 @@ pub const FIGURE_ENTRYPOINT: &str = "xmip_figure_v1";
 /// `xmip_figures_line_v1`: the six figures in one line.
 pub const FIGURES_LINE_ENTRYPOINT: &str = "xmip_figures_line_v1";
 
+/// `xmip_pressure_line_v1`: the pressure on what a node bounds in one line,
+/// in [`FiguresLineFn`]'s shape, ten entries each.
+pub const PRESSURE_LINE_ENTRYPOINT: &str = "xmip_pressure_line_v1";
+
 /// `xmip_text_v1`: a text as a surface shows it ([`text`]).
 pub const TEXT_ENTRYPOINT: &str = "xmip_text_v1";
 
@@ -272,6 +276,7 @@ mod tests {
             ("XMIP_AGE_ENTRYPOINT", AGE_ENTRYPOINT),
             ("XMIP_FIGURE_ENTRYPOINT", FIGURE_ENTRYPOINT),
             ("XMIP_FIGURES_LINE_ENTRYPOINT", FIGURES_LINE_ENTRYPOINT),
+            ("XMIP_PRESSURE_LINE_ENTRYPOINT", PRESSURE_LINE_ENTRYPOINT),
             ("XMIP_TEXT_ENTRYPOINT", TEXT_ENTRYPOINT),
             ("XMIP_WHO_ENTRYPOINT", WHO_ENTRYPOINT),
             ("XMIP_VALIDATED_ENTRYPOINT", VALIDATED_ENTRYPOINT),

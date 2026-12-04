@@ -42,7 +42,8 @@ pub mod health {
     pub const HOLDING: i32 = 6;
 }
 
-/// Header section 4, as it crosses.
+/// Header section 4, as it crosses: the six counts, then the pressure on
+/// what a node bounds, each a level (ADR-0076 clause 1).
 pub mod counted {
     pub const STREAMS: i32 = 1;
     pub const MESSAGES: i32 = 2;
@@ -50,6 +51,16 @@ pub mod counted {
     pub const BYTES: i32 = 4;
     pub const RETRYING: i32 = 5;
     pub const FAILED: i32 = 6;
+    pub const THREADS: i32 = 7;
+    pub const THREADS_MOST: i32 = 8;
+    pub const PLACES: i32 = 9;
+    pub const PLACES_MOST: i32 = 10;
+    pub const HELD_BYTES: i32 = 11;
+    pub const HELD_BYTES_MOST: i32 = 12;
+    pub const WAITING: i32 = 13;
+    pub const WAITED_MS: i32 = 14;
+    pub const SYNC_US: i32 = 15;
+    pub const ROOM_BYTES: i32 = 16;
 }
 
 // The typed `Health` and `Counted` enums live in `xmip-core-observe`, which owns
@@ -187,6 +198,8 @@ pub mod rule {
     pub const HEALTH_WORD_ENTRYPOINT: &str = "xmip_health_word_v1";
     /// `observe::Health::color`.
     pub const HEALTH_COLOR_ENTRYPOINT: &str = "xmip_health_color_v1";
+    /// `observe::Health::meaning`: what a mood means.
+    pub const HEALTH_MEANING_ENTRYPOINT: &str = "xmip_health_meaning_v1";
     /// `observe::Health::named`.
     pub const HEALTH_NAMED_ENTRYPOINT: &str = "xmip_health_named_v1";
     /// `observe::Standing::worst_first`.
@@ -195,6 +208,8 @@ pub mod rule {
     pub const HEALTH_ROLLED_ENTRYPOINT: &str = "xmip_health_rolled_v1";
     /// `observe::Counted::word`.
     pub const COUNTED_WORD_ENTRYPOINT: &str = "xmip_counted_word_v1";
+    /// `observe::Figure::of`'s description: what a figure means.
+    pub const COUNTED_MEANING_ENTRYPOINT: &str = "xmip_counted_meaning_v1";
     /// `observe::Counted::at`.
     pub const STAGE_COUNTED_ENTRYPOINT: &str = "xmip_stage_counted_v1";
     /// `node::Stage::pausable`.
@@ -267,8 +282,8 @@ pub mod rule {
     /// What a parent shows over a mood: Fine or Holding.
     pub type HealthRolledFn = unsafe extern "C" fn(health: i32, out: *mut i32) -> i32;
 
-    /// A counted kind's word, static.
-    pub type CountedWordFn = unsafe extern "C" fn(counted: i32, out: *mut Str) -> i32;
+    /// A counted kind's word or its figure's meaning, static.
+    pub type CountedTextFn = unsafe extern "C" fn(counted: i32, out: *mut Str) -> i32;
 
     /// The kind a stage counts.
     pub type StageCountedFn = unsafe extern "C" fn(stage: Str, out: *mut i32) -> i32;
@@ -417,6 +432,10 @@ mod tests {
                 rule::HEALTH_COLOR_ENTRYPOINT,
             ),
             (
+                "XMIP_HEALTH_MEANING_ENTRYPOINT",
+                rule::HEALTH_MEANING_ENTRYPOINT,
+            ),
+            (
                 "XMIP_HEALTH_NAMED_ENTRYPOINT",
                 rule::HEALTH_NAMED_ENTRYPOINT,
             ),
@@ -431,6 +450,10 @@ mod tests {
             (
                 "XMIP_COUNTED_WORD_ENTRYPOINT",
                 rule::COUNTED_WORD_ENTRYPOINT,
+            ),
+            (
+                "XMIP_COUNTED_MEANING_ENTRYPOINT",
+                rule::COUNTED_MEANING_ENTRYPOINT,
             ),
             (
                 "XMIP_STAGE_COUNTED_ENTRYPOINT",
@@ -544,34 +567,32 @@ mod tests {
             i64::from(health::HOLDING),
             header_value("XMIP_HEALTH_HOLDING")
         );
+        assert!(HEADER.contains("XmipHealthMeaningFn"));
     }
 
     #[test]
     fn every_counted_value_matches_the_header() {
-        assert_eq!(
-            i64::from(counted::STREAMS),
-            header_value("XMIP_COUNTED_STREAMS")
-        );
-        assert_eq!(
-            i64::from(counted::MESSAGES),
-            header_value("XMIP_COUNTED_MESSAGES")
-        );
-        assert_eq!(
-            i64::from(counted::JOURNEYS),
-            header_value("XMIP_COUNTED_JOURNEYS")
-        );
-        assert_eq!(
-            i64::from(counted::BYTES),
-            header_value("XMIP_COUNTED_BYTES")
-        );
-        assert_eq!(
-            i64::from(counted::RETRYING),
-            header_value("XMIP_COUNTED_RETRYING")
-        );
-        assert_eq!(
-            i64::from(counted::FAILED),
-            header_value("XMIP_COUNTED_FAILED")
-        );
+        for (name, value) in [
+            ("XMIP_COUNTED_STREAMS", counted::STREAMS),
+            ("XMIP_COUNTED_MESSAGES", counted::MESSAGES),
+            ("XMIP_COUNTED_JOURNEYS", counted::JOURNEYS),
+            ("XMIP_COUNTED_BYTES", counted::BYTES),
+            ("XMIP_COUNTED_RETRYING", counted::RETRYING),
+            ("XMIP_COUNTED_FAILED", counted::FAILED),
+            ("XMIP_COUNTED_THREADS", counted::THREADS),
+            ("XMIP_COUNTED_THREADS_MOST", counted::THREADS_MOST),
+            ("XMIP_COUNTED_PLACES", counted::PLACES),
+            ("XMIP_COUNTED_PLACES_MOST", counted::PLACES_MOST),
+            ("XMIP_COUNTED_HELD_BYTES", counted::HELD_BYTES),
+            ("XMIP_COUNTED_HELD_BYTES_MOST", counted::HELD_BYTES_MOST),
+            ("XMIP_COUNTED_WAITING", counted::WAITING),
+            ("XMIP_COUNTED_WAITED_MS", counted::WAITED_MS),
+            ("XMIP_COUNTED_SYNC_US", counted::SYNC_US),
+            ("XMIP_COUNTED_ROOM_BYTES", counted::ROOM_BYTES),
+        ] {
+            assert_eq!(i64::from(value), header_value(name), "{name}");
+        }
+        assert!(HEADER.contains("XmipCountedMeaningFn"));
     }
 
     #[test]

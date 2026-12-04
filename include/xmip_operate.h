@@ -137,14 +137,35 @@ typedef struct {
  * unsuccessful outcome count for the measurement window. The record's table
  * lists unit separately; here the counted thing implies it, because there is
  * no measurement that counts Streams in bytes.
+ *
+ * THREADS to ROOM_BYTES are the pressure on what a node bounds (ADR-0076
+ * clause 1; observe::Counted::PRESSURE), in the order a surface says them,
+ * each a level at the moment it was read, never a count over a window: a
+ * pool's threads and its most, the places held and their most, the bytes a
+ * byte budget holds and its most, the work waiting for room and how long the
+ * longest has waited in milliseconds, the Ledger's last sync in
+ * microseconds, and the room left where Xmip Storage keeps its files in
+ * bytes. Above the scopes they were read at, a time reads as the longest,
+ * room as the least and the rest added up (observe::Counted::rollup). What
+ * each means is xmip_counted_meaning_v1's (section 7).
  */
 typedef enum {
-    XMIP_COUNTED_STREAMS  = 1,
-    XMIP_COUNTED_MESSAGES = 2,
-    XMIP_COUNTED_JOURNEYS = 3,
-    XMIP_COUNTED_BYTES    = 4,
-    XMIP_COUNTED_RETRYING = 5,
-    XMIP_COUNTED_FAILED   = 6
+    XMIP_COUNTED_STREAMS         = 1,
+    XMIP_COUNTED_MESSAGES        = 2,
+    XMIP_COUNTED_JOURNEYS        = 3,
+    XMIP_COUNTED_BYTES           = 4,
+    XMIP_COUNTED_RETRYING        = 5,
+    XMIP_COUNTED_FAILED          = 6,
+    XMIP_COUNTED_THREADS         = 7,
+    XMIP_COUNTED_THREADS_MOST    = 8,
+    XMIP_COUNTED_PLACES          = 9,
+    XMIP_COUNTED_PLACES_MOST     = 10,
+    XMIP_COUNTED_HELD_BYTES      = 11,
+    XMIP_COUNTED_HELD_BYTES_MOST = 12,
+    XMIP_COUNTED_WAITING         = 13,
+    XMIP_COUNTED_WAITED_MS       = 14,
+    XMIP_COUNTED_SYNC_US         = 15,
+    XMIP_COUNTED_ROOM_BYTES      = 16
 } XmipCounted;
 
 /*
@@ -283,6 +304,7 @@ typedef XmipStatus (*XmipValidateFn)(XmipStr configuration,
  *     worst-first order     observe::Standing     (xmip-core-observe)
  *     counted word, the     observe::Counted      (xmip-core-observe)
  *       kind a stage counts
+ *     a figure's meaning    observe::Figure       (xmip-core-observe)
  *     a published           observe::capability   (xmip-core-observe)
  *       capability record
  *
@@ -395,6 +417,15 @@ typedef XmipStatus (*XmipRolePurposeFn)(XmipStr declared,
 typedef XmipStatus (*XmipHealthWordFn)(XmipHealth health, XmipStr *out);
 typedef XmipStatus (*XmipHealthColorFn)(XmipHealth health, XmipStr *out);
 
+/*
+ * What a mood means, in one sentence - static: the tooltip a surface gives
+ * the mood beside its evidence and the line a text surface prints for it
+ * (observe::Health::meaning; doc/governance/ui-style.md section 1), so no
+ * surface keeps a second copy of the words. XMIP_E_INVALID for a value
+ * section 3 does not define.
+ */
+typedef XmipStatus (*XmipHealthMeaningFn)(XmipHealth health, XmipStr *out);
+
 /* The mood a word names, exactly. XMIP_E_NOT_FOUND when it names none. */
 typedef XmipStatus (*XmipHealthNamedFn)(XmipStr word, XmipHealth *out);
 
@@ -422,6 +453,15 @@ typedef XmipStatus (*XmipHealthRolledFn)(XmipHealth health, XmipHealth *out);
  * XMIP_E_INVALID for a value section 4 does not define.
  */
 typedef XmipStatus (*XmipCountedWordFn)(XmipCounted counted, XmipStr *out);
+
+/*
+ * What a counted kind's figure means, in one sentence - static: the line an
+ * exporter writes beside the figure and the tooltip a surface gives it
+ * (observe::Figure::of; doc/governance/ui-style.md section 1), so no surface
+ * keeps a second copy of the words. XMIP_E_INVALID for a value section 4
+ * does not define.
+ */
+typedef XmipStatus (*XmipCountedMeaningFn)(XmipCounted counted, XmipStr *out);
 
 /*
  * Facts of a stage, named by its word (exact lower case): the kind of count
@@ -480,10 +520,12 @@ typedef XmipStatus (*XmipCapabilityEntryFn)(XmipStr entry, XmipStr *out_node,
 #define XMIP_ROLE_PURPOSE_ENTRYPOINT   "xmip_role_purpose_v1"
 #define XMIP_HEALTH_WORD_ENTRYPOINT    "xmip_health_word_v1"
 #define XMIP_HEALTH_COLOR_ENTRYPOINT   "xmip_health_color_v1"
+#define XMIP_HEALTH_MEANING_ENTRYPOINT "xmip_health_meaning_v1"
 #define XMIP_HEALTH_NAMED_ENTRYPOINT   "xmip_health_named_v1"
 #define XMIP_HEALTH_ORDER_ENTRYPOINT   "xmip_health_order_v1"
 #define XMIP_HEALTH_ROLLED_ENTRYPOINT  "xmip_health_rolled_v1"
 #define XMIP_COUNTED_WORD_ENTRYPOINT   "xmip_counted_word_v1"
+#define XMIP_COUNTED_MEANING_ENTRYPOINT "xmip_counted_meaning_v1"
 #define XMIP_STAGE_COUNTED_ENTRYPOINT  "xmip_stage_counted_v1"
 #define XMIP_STAGE_PAUSABLE_ENTRYPOINT "xmip_stage_pausable_v1"
 #define XMIP_STAGE_LOCATION_ENTRYPOINT "xmip_stage_location_v1"
@@ -2568,9 +2610,11 @@ typedef XmipStatus (*XmipModuleProbeFn)(XmipStr library, uint8_t *out, size_t ca
  *       stage, -1 for none.
  *   xmip_scope_index_measure_v1  one figure at a scope as a measurement, its
  *       window the minute before the index's newest figure, else before
- *       now_unix_nanos; its scope borrowed from scope. XMIP_E_NOT_FOUND
- *       where nothing of that kind is counted there; XMIP_E_INVALID for a
- *       counted value section 4 does not define.
+ *       now_unix_nanos; its scope borrowed from scope. Any kind section 4
+ *       defines: one of the six summed beneath the scope, a pressure figure
+ *       rolled up as its kind reads. XMIP_E_NOT_FOUND where nothing of that
+ *       kind is counted there; XMIP_E_INVALID for a counted value section 4
+ *       does not define.
  *   xmip_scope_index_capabilities_v1  what each node declared by its last
  *       capability record, as a JSON array by node: node, roles,
  *       capabilities, published, evidence and refusal; the shape of section
@@ -2894,6 +2938,12 @@ typedef XmipStatus (*XmipSurfaceWaitFn)(const XmipSurface *surface, uint64_t see
  *   xmip_figures_line_v1   the six figures, Streams, Messages, Journeys,
  *                          bytes, Retrying and Failed, in one line; has and
  *                          values six entries each.
+ *   xmip_pressure_line_v1  the pressure on what a node bounds, section 4's
+ *                          THREADS to ROOM_BYTES in that order, in one line:
+ *                          each published one as its word and its figure,
+ *                          "threads 40  threads_most 48", and nothing for
+ *                          one unpublished; empty where none is. has and
+ *                          values ten entries each (ADR-0076 clause 5).
  *   xmip_text_v1           XMIP_TEXT_VALUE: the text, or a dash where it is
  *                          blank; XMIP_TEXT_TO_THE_SECOND: an RFC 3339 time
  *                          without its fractional seconds.
@@ -3009,6 +3059,8 @@ typedef XmipStatus (*XmipFigureFn)(uint8_t has, uint64_t value, uint8_t *out, si
                                    size_t *out_len);
 typedef XmipStatus (*XmipFiguresLineFn)(const uint8_t *has, const uint64_t *values,
                                         uint8_t *out, size_t cap, size_t *out_len);
+typedef XmipStatus (*XmipPressureLineFn)(const uint8_t *has, const uint64_t *values,
+                                         uint8_t *out, size_t cap, size_t *out_len);
 typedef XmipStatus (*XmipTextFn)(int32_t which, XmipStr text, uint8_t *out, size_t cap,
                                  size_t *out_len);
 typedef XmipStatus (*XmipValidatedFn)(XmipStr path, XmipStatus status,
@@ -3029,6 +3081,7 @@ typedef XmipStatus (*XmipListColumnsFn)(int32_t list, XmipStr *out, size_t cap,
 #define XMIP_AGE_ENTRYPOINT             "xmip_age_v1"
 #define XMIP_FIGURE_ENTRYPOINT          "xmip_figure_v1"
 #define XMIP_FIGURES_LINE_ENTRYPOINT    "xmip_figures_line_v1"
+#define XMIP_PRESSURE_LINE_ENTRYPOINT   "xmip_pressure_line_v1"
 #define XMIP_TEXT_ENTRYPOINT            "xmip_text_v1"
 #define XMIP_WHO_ENTRYPOINT             "xmip_who_v1"
 #define XMIP_VALIDATED_ENTRYPOINT       "xmip_validated_v1"

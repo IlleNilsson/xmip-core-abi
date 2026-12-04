@@ -44,6 +44,10 @@ public static partial class OperateAbi
     /// <summary>A mood's color name: section 7, <c>observe::Health::color</c>.</summary>
     public const string HealthColorEntrypoint = "xmip_health_color_v1";
 
+    /// <summary>What a mood means, its tooltip beside its evidence: section 7,
+    /// <c>observe::Health::meaning</c>.</summary>
+    public const string HealthMeaningEntrypoint = "xmip_health_meaning_v1";
+
     /// <summary>The mood a word names: section 7, <c>observe::Health::named</c>.</summary>
     public const string HealthNamedEntrypoint = "xmip_health_named_v1";
 
@@ -58,6 +62,10 @@ public static partial class OperateAbi
     /// <summary>A counted kind's word: section 7,
     /// <c>observe::Counted::word</c>.</summary>
     public const string CountedWordEntrypoint = "xmip_counted_word_v1";
+
+    /// <summary>What a counted kind's figure means, its tooltip: section 7,
+    /// <c>observe::Figure::of</c> (ADR-0076 clause 5).</summary>
+    public const string CountedMeaningEntrypoint = "xmip_counted_meaning_v1";
 
     /// <summary>What a stage counts: section 7, <c>observe::Counted::at</c>.</summary>
     public const string StageCountedEntrypoint = "xmip_stage_counted_v1";

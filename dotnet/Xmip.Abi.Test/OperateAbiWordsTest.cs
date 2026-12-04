@@ -21,6 +21,7 @@ public sealed class OperateAbiWordsTest
     [InlineData("XMIP_AGE_ENTRYPOINT", OperateAbi.AgeEntrypoint)]
     [InlineData("XMIP_FIGURE_ENTRYPOINT", OperateAbi.FigureEntrypoint)]
     [InlineData("XMIP_FIGURES_LINE_ENTRYPOINT", OperateAbi.FiguresLineEntrypoint)]
+    [InlineData("XMIP_PRESSURE_LINE_ENTRYPOINT", OperateAbi.PressureLineEntrypoint)]
     [InlineData("XMIP_TEXT_ENTRYPOINT", OperateAbi.TextEntrypoint)]
     [InlineData("XMIP_WHO_ENTRYPOINT", OperateAbi.WhoEntrypoint)]
     [InlineData("XMIP_VALIDATED_ENTRYPOINT", OperateAbi.ValidatedEntrypoint)]
